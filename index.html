@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TikTok-Viewer</title>
+<style>
+:root{color-scheme:light;--bg:#d9fbf9;--ink:#16161d;--card:#fff}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#16161d;--ink:#6ff3ee;--card:#24242e}}
+body{margin:0;padding:1.5rem 1rem;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:48rem;margin:auto}
+input,button{box-sizing:border-box;width:100%;font:inherit;padding:.75rem;margin-bottom:.5rem;border-radius:.75rem;border:2px solid var(--ink);background:var(--card);color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+<h1>TikTok-Viewer</h1>
+<form id="f">
+<input id="u" placeholder="Profil-Link, Video-Link oder @name" aria-label="Link oder Benutzername" required>
+<button>Anzeigen</button>
+</form>
+<p id="msg" aria-live="polite"></p>
+<div id="out"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+$('f').onsubmit=e=>{
+  e.preventDefault();
+  const v=$('u').value.trim();
+  const m=v.match(/@([\w.]+)(?:\/video\/(\d+))?/)||v.match(/^([\w.]+)$/);
+  $('out').textContent='';
+  if(!m){$('msg').textContent='Nicht erkannt. Gib @name oder den vollständigen Link ein (keinen Kurzlink).';return}
+  $('msg').textContent='';
+  const name=m[1], video=m[2];
+  const q=document.createElement('blockquote');
+  q.className='tiktok-embed';
+  q.cite='https://www.tiktok.com/@'+name+(video?'/video/'+video:'');
+  if(video) q.dataset.videoId=video;
+  else {q.dataset.uniqueId=name; q.dataset.embedType='creator'}
+  const a=document.createElement('a');
+  a.href=q.cite; a.target='_blank'; a.rel='noopener'; a.textContent='Auf TikTok öffnen';
+  const s=document.createElement('section');
+  s.append(a); q.append(s); $('out').append(q);
+  document.getElementById('tt')?.remove();
+  const js=document.createElement('script');
+  js.id='tt'; js.src='https://www.tiktok.com/embed.js';
+  js.onerror=()=>$('msg').textContent='TikTok konnte nicht geladen werden. Prüf Internet oder Werbeblocker.';
+  document.body.append(js);
+};
+</script>
+</body>
+</html>
